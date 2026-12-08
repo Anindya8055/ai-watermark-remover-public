@@ -1,0 +1,84 @@
+# --- Core web framework -----------------------------------------------
+Flask==3.0.3
+Werkzeug==3.0.4
+python-dotenv==1.0.1
+
+# --- Security / infra -----------------------------------------------
+Flask-WTF==1.2.1
+Flask-Limiter==3.8.0
+Flask-Cors==5.0.0
+
+# --- Production server -----------------------------------------------
+gunicorn==23.0.0; sys_platform != 'win32'
+waitress==3.0.0; sys_platform == 'win32'
+
+# --- Image processing -----------------------------------------------
+Pillow==10.4.0
+numpy==2.5.1
+opencv-python-headless==5.0.0.93
+
+# --- Background cleanup scheduler -----------------------------------------------
+APScheduler==3.10.4
+
+# --- Testing -----------------------------------------------
+pytest==8.3.3
+
+# --- AI inpainting: LaMa (default backend, AI_MODEL_BACKEND=lama) -----------------------------------------------
+# CPU-only torch wheel — install from the PyTorch CPU index for a ~200MB
+# download instead of the multi-GB CUDA build:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# simple-lama-inpainting pins an old numpy that has no prebuilt wheel for
+# newer Python versions; install with --no-deps since numpy/opencv/pillow
+# above already satisfy everything it actually imports.
+#   pip install simple-lama-inpainting --no-deps
+# Downloads ~200MB of model weights to the torch hub cache on first run.
+torch>=2.12
+simple-lama-inpainting==0.1.2
+
+# --- AI detection: trained watermark segmentation (WATERMARK_DETECTION_BACKEND=model, default) --------------------
+# SegFormer(MIT-B5) U-Net trained to output a precise per-pixel watermark mask
+# (Diffusion-Dynamics/watermark-segmentation, MIT-licensed). Unlike the
+# classical heuristic it ignores natural photo texture (snow/rock/foliage).
+# Weights (~323MB) download to ai/weights/ on first detection.
+segmentation-models-pytorch>=0.5
+timm>=1.0
+
+# --- Optional lightweight fallback (AI_MODEL_BACKEND=opencv) -----------------------------------------------
+# No extra dependencies beyond opencv-python-headless above — classical
+# Telea inpainting. Near-instant but visibly blurs anything but small
+# watermarks on flat backgrounds; use only if torch can't be installed.
+
+# --- AI inpainting: Stable Diffusion (AI_MODEL_BACKEND=sd, higher quality/slower) -----------------------------------------------
+# Genuinely generates plausible new content instead of texture-only
+# reconstruction — closer to commercial-tool quality than LaMa, at the cost
+# of minutes-per-image on CPU (no GPU configured). Downloads ~4-5GB of
+# weights to the HuggingFace cache on first use.
+diffusers==0.31.0
+transformers==4.46.3
+accelerate==1.1.1
+safetensors
+
+# --- Face restoration (post-inpainting quality fix, FACE_RESTORE_ENABLED=true by default) -----------------------------------------------
+# Repaints any face a watermark-removal mask crosses, since LaMa/SD have no
+# face-structure prior and can otherwise disfigure the nose/mouth/eyes.
+# codeformer-pip bundles its own patched basicsr/facelib internally (as
+# codeformer.basicsr / codeformer.facelib) so it doesn't collide with the
+# standalone gfpgan install below. IMPORTANT: never `import codeformer.app` --
+# its top-level module code downloads weights to a hardcoded *relative* path
+# ("CodeFormer/weights/...") with no anchor to the install location, so it
+# litters whatever directory the process happens to be running from. Use
+# ai/face_restore.py's wrapper (the lower-level codeformer.basicsr /
+# codeformer.facelib classes) instead -- see that file's docstring.
+codeformer-pip==0.0.4
+
+# Alternative backend (FACE_RESTORE_BACKEND=gfpgan) -- simpler, no fidelity
+# knob, tends to over-smooth skin more than CodeFormer.
+# The standalone basicsr PyPI release (1.4.2, a dependency of gfpgan) fails to
+# build on Python 3.12+/setuptools>=68 (its get_version() reads locals()
+# after exec(), which no longer picks up the assignment on newer CPython) and
+# separately imports a torchvision submodule removed in torchvision>=0.17
+# (torchvision.transforms.functional_tensor). Both are one-line fixes but
+# mean `pip install basicsr` alone will not work out of the box.
+gfpgan==1.3.8
+facexlib
+basicsr==1.4.2
