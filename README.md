@@ -9,6 +9,20 @@ batch processing, and ZIP downloads. Built to run as a sibling tool alongside
 [Image Converter](../README.md) on fastclippingpath.com — same theme, same
 architecture pattern, own Flask process.
 
+## Screenshots
+
+**Upload an image**
+
+![Upload an image](docs/screenshots/upload.jpg)
+
+**Brush over the watermark**
+
+![Brush over the watermark](docs/screenshots/mask.jpg)
+
+**Before and after**
+
+![Before and after](docs/screenshots/result.jpg)
+
 ## Stack
 
 Python 3.12+, Flask, PyTorch, OpenCV, Pillow, NumPy, vanilla HTML/CSS/ES6 (no frontend
